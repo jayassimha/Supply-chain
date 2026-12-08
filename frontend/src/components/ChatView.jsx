@@ -44,7 +44,7 @@ function Thinking({ since }) {
         </span>
         Thinking… <span className="muted">{seconds}s</span>
         {seconds >= 15 && (
-          <p className="muted small">The manager agent may be consulting several specialist agents. This can take up to two minutes.</p>
+          <p className="muted small">The manager agent may be consulting several specialist agents. This can take up to five minutes.</p>
         )}
       </div>
     </div>

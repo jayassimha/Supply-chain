@@ -30,7 +30,7 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name
 log = logging.getLogger("supply-chain-orchestrator")
 
 LYZR_CHAT_URL = "https://agent-prod.studio.lyzr.ai/v3/inference/chat/"
-LYZR_TIMEOUT_SECONDS = 120.0
+LYZR_TIMEOUT_SECONDS = 300.0
 MAX_MESSAGE_CHARS = 2000
 
 LYZR_API_KEY = os.getenv("LYZR_API_KEY", "").strip()

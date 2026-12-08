@@ -119,7 +119,7 @@ Every error is returned as `{"error": "<code>", "message": "<user-friendly text>
 | Lyzr 429 | 429 | `upstream_busy` |
 | Lyzr 5xx / unexpected body | 502 | `upstream_error` |
 | Lyzr unreachable | 502 | `upstream_unreachable` |
-| No answer within 120 s | 504 | `timeout` |
+| No answer within 300 s | 504 | `timeout` |
 
 ## Streaming
 
