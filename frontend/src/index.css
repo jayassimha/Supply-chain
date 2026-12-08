@@ -1,0 +1,668 @@
+:root {
+  --bg: #ffffff;
+  --bg-soft: #f7f7f8;
+  --sidebar: #f2f2f4;
+  --surface: #ffffff;
+  --border: #e3e3e8;
+  --text: #1f2023;
+  --muted: #6b6e76;
+  --accent: #10a37f;
+  --accent-text: #ffffff;
+  --user-bubble: #ececf1;
+  --error-bg: #fdecec;
+  --error-border: #f4b4b4;
+  --error-text: #a12626;
+  --code-bg: #f3f3f6;
+  --radius: 12px;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--text);
+  background: var(--bg);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #212121;
+    --bg-soft: #2a2a2a;
+    --sidebar: #171717;
+    --surface: #2f2f2f;
+    --border: #3a3a3a;
+    --text: #ececec;
+    --muted: #a0a0a8;
+    --user-bubble: #303030;
+    --error-bg: #3b1f1f;
+    --error-border: #6e3434;
+    --error-text: #ffb4b4;
+    --code-bg: #2b2b2b;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+/* Clicks on icon buttons land on the button, not the inner SVG. */
+button svg {
+  pointer-events: none;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.small {
+  font-size: 0.82rem;
+}
+
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: none;
+  padding: 6px;
+  border-radius: 8px;
+  color: var(--muted);
+}
+
+.icon-button:hover {
+  background: var(--border);
+  color: var(--text);
+}
+
+.primary,
+.secondary {
+  border-radius: 8px;
+  padding: 8px 14px;
+  border: 1px solid transparent;
+}
+
+.primary {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+.secondary {
+  background: var(--surface);
+  border-color: var(--border);
+}
+
+/* ---------- layout ---------- */
+
+.app {
+  display: flex;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.sidebar {
+  width: 260px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  background: var(--sidebar);
+  border-right: 1px solid var(--border);
+}
+
+.new-chat {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  text-align: left;
+}
+
+.new-chat:hover {
+  border-color: var(--accent);
+}
+
+.conversation-list {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.conversation {
+  display: flex;
+  align-items: center;
+  border-radius: 8px;
+}
+
+.conversation:hover,
+.conversation.active {
+  background: var(--border);
+}
+
+.conversation-title {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: none;
+  background: none;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.conversation .delete {
+  visibility: hidden;
+}
+
+.conversation:hover .delete,
+.conversation.active .delete,
+.conversation .delete:focus-visible {
+  visibility: visible;
+}
+
+.dot-pulse {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+.sidebar-footer {
+  margin: 0;
+  padding: 4px;
+}
+
+.backdrop {
+  display: none;
+}
+
+.chat {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.chat-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.chat-header h1 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chat-header .menu {
+  display: none;
+}
+
+.messages {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.message-list,
+.empty,
+.composer {
+  width: 100%;
+  max-width: 800px;
+  margin: 0 auto;
+  padding-inline: 16px;
+}
+
+.message-list {
+  padding-block: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* ---------- empty state ---------- */
+
+.empty {
+  max-width: 1120px;
+  padding-block: 2vh 12px;
+  text-align: center;
+}
+
+.empty h2 {
+  font-size: 1.6rem;
+  font-weight: 600;
+  margin: 0 0 4px;
+}
+
+/* 8-column grid, each card spans 2: four cards per row, all the same width and (via
+   grid-auto-rows) the same height. Sized so two rows fit on one screen without scrolling. */
+.agent-grid {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  grid-auto-rows: 1fr;
+  gap: 12px;
+  margin-top: 16px;
+  text-align: left;
+}
+
+/* Narrower windows: 3 per row (3 + 3 + 2), the last two cards centred beneath. */
+@media (max-width: 1250px) {
+  .agent-grid {
+    grid-template-columns: repeat(6, 1fr);
+  }
+
+  .agent-card:nth-child(7) {
+    grid-column: 2 / span 2;
+  }
+
+  .agent-card:nth-child(8) {
+    grid-column: 4 / span 2;
+  }
+}
+
+.agent-card {
+  grid-column: span 2;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 12px 12px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--bg-soft);
+}
+
+.agent-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 4px 8px;
+}
+
+.agent-icon {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  font-size: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.agent-head h3 {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+/* Each question sits in its own plain box so the two questions in a card read as separate options. */
+.prompt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  text-align: left;
+  font-size: 0.88rem;
+  line-height: 1.4;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.prompt:hover,
+.prompt:focus-visible {
+  border-color: var(--muted);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.08);
+  outline: none;
+}
+
+.prompt-arrow {
+  flex-shrink: 0;
+  color: var(--muted);
+  opacity: 0.6;
+  transition: opacity 0.15s, transform 0.15s;
+}
+
+.prompt:hover .prompt-arrow,
+.prompt:focus-visible .prompt-arrow {
+  opacity: 1;
+  transform: translateX(2px);
+}
+
+/* Short windows (small laptops): tighten spacing so all cards still fit without scrolling. */
+@media (max-height: 760px) and (min-width: 769px) {
+  .empty {
+    padding-top: 0;
+  }
+
+  .empty h2 {
+    font-size: 1.35rem;
+  }
+
+  .agent-grid {
+    margin-top: 10px;
+    gap: 10px;
+  }
+
+  .agent-card {
+    gap: 5px;
+    padding: 10px 10px 8px;
+  }
+
+  .agent-head {
+    padding-bottom: 2px;
+  }
+
+  .prompt {
+    padding: 6px 10px;
+    font-size: 0.82rem;
+    line-height: 1.3;
+  }
+}
+
+/* ---------- messages ---------- */
+
+.message.user {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.message.user .bubble {
+  max-width: 80%;
+  padding: 10px 14px;
+  border-radius: 18px;
+  background: var(--user-bubble);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.markdown {
+  overflow-wrap: anywhere;
+}
+
+.markdown > :first-child {
+  margin-top: 0;
+}
+
+.markdown > :last-child {
+  margin-bottom: 0;
+}
+
+.markdown a {
+  color: var(--accent);
+}
+
+.markdown code {
+  font-family: ui-monospace, "Cascadia Code", Menlo, Consolas, monospace;
+  font-size: 0.88em;
+  background: var(--code-bg);
+  padding: 0.15em 0.35em;
+  border-radius: 5px;
+}
+
+.markdown pre {
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  padding: 12px 14px;
+  border-radius: 10px;
+  overflow-x: auto;
+}
+
+.markdown pre code {
+  background: none;
+  padding: 0;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  margin: 12px 0;
+}
+
+.markdown table {
+  border-collapse: collapse;
+  font-size: 0.92em;
+}
+
+.markdown th,
+.markdown td {
+  border: 1px solid var(--border);
+  padding: 6px 10px;
+  text-align: left;
+  vertical-align: top;
+  /* Don't split words inside cells; .table-wrap scrolls horizontally instead. */
+  overflow-wrap: normal;
+}
+
+.markdown th {
+  background: var(--bg-soft);
+}
+
+.error-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--error-border);
+  border-radius: var(--radius);
+  background: var(--error-bg);
+  color: var(--error-text);
+}
+
+.error-box .secondary {
+  color: var(--text);
+  flex-shrink: 0;
+}
+
+.thinking {
+  color: var(--text);
+}
+
+.thinking p {
+  margin: 4px 0 0;
+}
+
+.dots {
+  display: inline-flex;
+  gap: 4px;
+  margin-right: 8px;
+  vertical-align: middle;
+}
+
+.dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--muted);
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+.dots i:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.dots i:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* ---------- composer ---------- */
+
+.composer {
+  padding-block: 8px 12px;
+}
+
+.composer-box {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 8px 8px 8px 16px;
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  background: var(--surface);
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.05);
+}
+
+.composer-box:focus-within {
+  border-color: var(--accent);
+}
+
+.composer textarea {
+  flex: 1;
+  resize: none;
+  border: none;
+  outline: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  max-height: 200px;
+  padding: 6px 0;
+}
+
+.send {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+.composer-hint {
+  margin: 6px 0 0;
+  text-align: center;
+}
+
+/* ---------- access gate ---------- */
+
+.gate {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: var(--bg-soft);
+}
+
+.gate-card {
+  width: 100%;
+  max-width: 380px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 28px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+.gate-card h1 {
+  margin: 0;
+  font-size: 1.3rem;
+}
+
+.gate-card p {
+  margin: 0;
+}
+
+.gate-card input {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: inherit;
+  font: inherit;
+}
+
+.error-text {
+  color: var(--error-text);
+  font-size: 0.9rem;
+}
+
+/* ---------- mobile ---------- */
+
+@media (max-width: 768px) {
+  .sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 20;
+    transform: translateX(-100%);
+    transition: transform 0.2s ease;
+  }
+
+  .sidebar.open {
+    transform: none;
+  }
+
+  .backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    background: rgb(0 0 0 / 0.4);
+  }
+
+  .chat-header .menu {
+    display: inline-flex;
+  }
+
+  .conversation .delete {
+    visibility: visible;
+  }
+
+  .message.user .bubble {
+    max-width: 90%;
+  }
+
+  .agent-grid {
+    grid-template-columns: 1fr;
+    grid-auto-rows: auto;
+  }
+
+  .agent-card,
+  .agent-card:nth-child(n) {
+    grid-column: auto;
+  }
+}
