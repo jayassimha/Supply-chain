@@ -67,7 +67,7 @@ export default function ChatView({ conversation, pendingSince, onSend, onRetry, 
             <path fill="currentColor" d="M3 6h18v2H3V6Zm0 5h18v2H3v-2Zm0 5h18v2H3v-2Z" />
           </svg>
         </button>
-        <h1>{conversation?.title ?? "Supply Chain Assistant"}</h1>
+        <h1>{conversation?.title ?? "Logistics Assistant"}</h1>
       </header>
 
       <section className="messages">

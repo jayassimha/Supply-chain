@@ -32,7 +32,7 @@ export default function Sidebar({ conversations, activeId, pending, open, onClos
             </div>
           ))}
         </nav>
-        <p className="sidebar-footer muted small">Supply Chain Orchestrator · powered by Lyzr</p>
+        <p className="sidebar-footer muted small">Logistics Orchestrator · powered by Lyzr</p>
       </aside>
     </>
   );

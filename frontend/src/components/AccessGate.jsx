@@ -23,7 +23,7 @@ export default function AccessGate({ onUnlock }) {
   return (
     <main className="gate">
       <form className="gate-card" onSubmit={submit}>
-        <h1>Supply Chain Assistant</h1>
+        <h1>Logistics Assistant</h1>
         <p className="muted">This demo is protected. Enter the access code you were given.</p>
         <input
           type="password"

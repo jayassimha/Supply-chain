@@ -30,7 +30,7 @@ export default function Composer({ disabled, onSend }) {
           rows={1}
           value={text}
           maxLength={MAX_CHARS}
-          placeholder="Message the supply chain assistant…"
+          placeholder="Message the logistics assistant…"
           aria-label="Message"
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => {
